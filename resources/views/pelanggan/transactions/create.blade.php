@@ -1,0 +1,57 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-bold text-xl text-sky-800 leading-tight">
+            {{ __('Buat Transaksi Baru') }}
+        </h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-3xl p-8">
+                <h3 class="text-2xl font-bold text-slate-800 mb-6">Formulir Transaksi Baru</h3>
+
+                @if ($errors->any())
+                    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
+                        <ul class="list-disc list-inside">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form action="{{ route('pelanggan.transactions.store') }}" method="POST" class="space-y-4">
+                    @csrf
+                    
+                    <div>
+                        <label for="service_id" class="block text-sm font-semibold text-slate-700 mb-2">Pilih Layanan</label>
+                        <select class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 @error('service_id') border-red-500 @enderror" id="service_id" name="service_id" required>
+                            <option value="">Pilih Layanan</option>
+                            @foreach ($services as $service)
+                                <option value="{{ $service->id }}" {{ old('service_id') == $service->id ? 'selected' : '' }}>
+                                    {{ $service->name }} - Rp {{ number_format($service->price, 0, ',', '.') }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('service_id')
+                            <span class="text-red-600 text-sm">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="quantity" class="block text-sm font-semibold text-slate-700 mb-2">Jumlah (kg)</label>
+                        <input type="number" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600 @error('quantity') border-red-500 @enderror" id="quantity" name="quantity" value="{{ old('quantity', 1) }}" min="1" required>
+                        @error('quantity')
+                            <span class="text-red-600 text-sm">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="flex gap-3 justify-end pt-4">
+                        <a href="{{ route('pelanggan.transactions') }}" class="px-4 py-2 bg-slate-400 hover:bg-slate-500 text-white rounded-lg transition">Batal</a>
+                        <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition">Buat Transaksi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</x-app-layout>
